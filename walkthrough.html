@@ -79,10 +79,9 @@ button{font:inherit;color:inherit;cursor:pointer}
     <button class="btn" id="view" aria-pressed="false">Roof view <small>see the plan</small></button>
     <button class="btn" id="soundBtn" aria-pressed="false">Sound view <small>quiet tech</small></button>
     <button class="btn" id="here">Raise screens here</button>
-    <button class="btn" id="throw">Throw a ball <small>B</small></button>
     <button class="btn" id="home">Back to the entrance</button>
   </div>
-  <div id="hint" class="card"><b>Move the mouse</b> to look around<br><b>Esc</b> frees the mouse for the buttons<br><b>W A S D</b> or arrow keys to walk<br><b>Click the floor</b> to walk there<br><b>1–5</b> room modes · <b>R</b> roof view<br><b>N</b> sound view · <b>B</b> throw a ball</div>
+  <div id="hint" class="card"><b>Move the mouse</b> to look around<br><b>Esc</b> frees the mouse for the buttons<br><b>W A S D</b> or arrow keys to walk<br><b>Click the floor</b> to walk there<br><b>1–5</b> room modes · <b>R</b> roof view<br><b>N</b> sound view</div>
   <div id="sound" class="card" aria-live="polite"><b>How the room stays quiet</b><ul>
     <li>Taller slat screens with clear micro-perforated panels between the slats: they block and absorb voices but keep the view open</li>
     <li>Acoustic plaster: tiny holes in the walls absorb sound</li>
@@ -1331,7 +1330,7 @@ const hint=document.getElementById('hint');let moved=0;
 window.addEventListener('keydown',e=>{if(e.target&&e.target.tagName==='INPUT')return;const k=e.key.toLowerCase();keys[k]=true;
   if(!entered)return;
   if(k==='1')setMode('teams');if(k==='2')setMode('gather');if(k==='3')setMode('present');if(k==='4')setMode('make');if(k==='5')setMode('break');
-  if(k==='e')toggleHere();if(k==='t')toggleTint();if(k==='r')toggleView();if(k==='n')toggleSound();if(k==='b'&&!e.repeat)throwBall();
+  if(k==='e')toggleHere();if(k==='t')toggleTint();if(k==='r')toggleView();if(k==='n')toggleSound();
   if(k==='escape'&&look.active)stopLook();
   if(['arrowup','arrowdown','arrowleft','arrowright',' '].includes(k))e.preventDefault();});
 window.addEventListener('keyup',e=>{keys[e.key.toLowerCase()]=false;});
@@ -1436,7 +1435,7 @@ $('view').addEventListener('click',toggleView);
 $('home').addEventListener('click',()=>{st.view=0;cam.x=0;cam.z=19.5;cam.yaw=0;cam.pitch=0.06;setWalk(0,8.8);syncHud();});
 function toggleSound(){st.soundT=st.soundT>0.5?0:1;syncHud();}
 $('soundBtn').addEventListener('click',toggleSound);
-$('throw').addEventListener('click',()=>{throwBall();canvas.focus({preventScroll:true});});
+
 function toggleHere(){const s=sectorAt(cam.x,cam.z);if(s<0)return;if((s===4||s===5)&&(st.pongT>0.5||st.pong>0.02)&&st.closedT[s]<0.5)return;st.closedT[s]=st.closedT[s]>0.5?0:1;syncHud();}
 $('here').addEventListener('click',toggleHere);
 let lastWhere='';
