@@ -1,0 +1,680 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta charset="utf-8">
+<title>Living Workspace Project</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500..800&family=DM+Sans:opsz,wght@9..40,400..700&family=Caveat:wght@600;700&family=IBM+Plex+Mono:wght@500&display=swap">
+<style>
+:root{
+  /* the room's own colours: paper, ink, leaf, clay, sun */
+  --paper:#F3EEE3; --ink:#1F1D1A; --soft:#5C554A; --line:#DCD2BF; --card:#FFFDF8; --sand:#EAE3D4;
+  --leaf:#3F6B34; --leaf2:#DDE8CF; --clay:#B5532A; --clay2:#F4DCCF; --sun:#F2C14E; --note:#FCE98C; --note2:#FFE07A; --notep:#F9D3C0; --night:#191816;
+  --display:'Bricolage Grotesque','Inter',system-ui,sans-serif;
+  --body:'DM Sans','Inter',system-ui,-apple-system,'Segoe UI',sans-serif;
+  --hand:'Caveat','Segoe Print','Comic Sans MS',cursive;
+  --mono:'IBM Plex Mono',ui-monospace,Menlo,monospace;
+  /* layout: full-bleed colour bands, one 1160px column inside each */
+  color-scheme:light;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important;animation:none!important}}
+body{margin:0;background:var(--paper);color:var(--ink);font:18px/1.6 var(--body)}
+img,video{max-width:100%;height:auto;display:block}
+a{color:inherit}
+a:focus-visible,button:focus-visible,textarea:focus-visible,input:focus-visible{outline:3px solid var(--sun);outline-offset:3px;border-radius:6px}
+h1,h2,h3{font-family:var(--display);line-height:1.05;text-wrap:balance;margin:0}
+h2{font-size:clamp(34px,5vw,60px);font-weight:800;letter-spacing:-.02em}
+h3{font-size:24px;font-weight:700}
+p{margin:0}
+.wrap{width:min(1160px,calc(100% - 40px));margin:0 auto}
+.tag{display:inline-block;font:500 13px var(--mono);letter-spacing:.05em;text-transform:uppercase;padding:5px 10px;border-radius:999px;background:var(--ink);color:var(--paper)}
+.hand{font-family:var(--hand);font-weight:700}
+section{padding:90px 0}
+.head{display:flex;flex-direction:column;align-items:flex-start;gap:14px;margin-bottom:40px;max-width:760px}
+.head p{font-size:20px;color:var(--soft)}
+
+/* nav */
+.bar{position:fixed;top:calc(14px + env(safe-area-inset-top,0px));left:50%;transform:translateX(-50%);z-index:30;display:flex;gap:2px;padding:6px;border-radius:999px;background:rgba(31,29,26,.82);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);max-width:calc(100% - 24px)}
+.bar a{color:#F3EEE3;text-decoration:none;font-size:14px;font-weight:600;padding:8px 13px;border-radius:999px;white-space:nowrap}
+.bar a:hover{background:rgba(255,255,255,.14)}
+@media (max-width:860px){.bar a.opt{display:none}}
+@media (max-width:420px){.bar a{padding:8px 10px;font-size:13px}}
+
+/* hero */
+.hero{position:relative;min-height:640px;display:flex;align-items:flex-end;color:#FBF7EE;background:#222 url(media/hero-poster.jpg) center/cover no-repeat;padding:120px 0 56px}
+.hero::before{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(20,18,15,.15) 0%,rgba(20,18,15,.35) 45%,rgba(20,18,15,.88) 100%)}
+.hero .wrap{position:relative;z-index:2}
+.hero::before{z-index:1}
+.herop{position:absolute;right:max(16px,env(safe-area-inset-right,0px));bottom:20px;z-index:3;min-height:36px;padding:6px 14px;font-size:14px;color:#FBF7EE;background:rgba(20,18,15,.45);border-color:rgba(251,247,238,.5)}
+.herovid{position:absolute;inset:0;width:100%;height:100%;max-width:none;object-fit:cover;z-index:0}
+.hero h1{font-size:clamp(60px,11vw,150px);font-weight:800;letter-spacing:-.03em;line-height:.9}
+.hero .sub{font-size:clamp(20px,2.4vw,26px);max-width:32ch;margin-top:18px;color:#EDE6D6}
+.hero .scribble{font-family:var(--hand);font-weight:700;font-size:clamp(40px,6.4vw,76px);line-height:1;color:var(--sun);transform:rotate(-3deg);transform-origin:left bottom;display:inline-block;margin-bottom:14px;text-shadow:0 2px 14px rgba(20,18,15,.45)}
+.cta{display:flex;gap:12px;flex-wrap:wrap;margin-top:28px}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:50px;padding:12px 22px;border-radius:999px;font:700 16px var(--body);text-decoration:none;border:2px solid currentColor;background:transparent;color:inherit;cursor:pointer;transition:transform .15s}
+.btn:hover{transform:translateY(-2px)}
+.btn.fill{background:var(--sun);border-color:var(--sun);color:var(--ink)}
+.btn.dark{background:var(--ink);border-color:var(--ink);color:var(--paper)}
+.stats{display:flex;flex-wrap:wrap;gap:12px 36px;margin-top:40px;padding-top:22px;border-top:1px solid rgba(255,255,255,.25)}
+.stats div{display:flex;flex-direction:column}
+.stats b{font-family:var(--display);font-size:34px;line-height:1}
+.stats span{font-size:14px;color:#D9D1C0}
+
+/* challenge: the question, now vs. here, how it adapts, a project in three steps */
+.challenge{background:var(--card);border-bottom:1px solid var(--line)}
+.q-head{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:48px;align-items:end;margin-bottom:48px}
+.q-head h2{font-size:clamp(38px,5.6vw,72px);letter-spacing:-.025em}
+.q-head h2 em{font-style:normal;color:var(--clay)}
+.q-side{display:flex;flex-direction:column;gap:16px}
+.q-side p{font-size:20px;color:var(--soft)}
+.q-side p b{color:var(--ink)}
+.q-side .sn{max-width:300px;font-size:26px;align-self:flex-start}
+.vs{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0;border-radius:22px;overflow:hidden;margin-bottom:56px}
+.vs > div{padding:30px 32px;display:flex;flex-direction:column;gap:16px;min-width:0}
+.vs .now{background:var(--night);color:#ECE5D6}
+.vs .here{background:var(--leaf);color:#F3F6EC}
+.vs .lbl{font:500 13px var(--mono);letter-spacing:.06em;text-transform:uppercase}
+.vs .now .lbl{color:var(--sun)}
+.vs .here .lbl{color:var(--note)}
+.vs h3{font-size:clamp(24px,2.8vw,34px);font-weight:800}
+.vs ul{margin:0;padding:0;list-style:none;display:grid;gap:10px}
+.vs li{display:grid;grid-template-columns:26px minmax(0,1fr);gap:10px;font-size:17px;line-height:1.45}
+.vs .now li{color:#CFC7B7}
+.vs .here li{color:#E4EDD9}
+.vs li::before{font:700 22px/1 var(--hand);padding-top:1px}
+.vs .now li::before{content:"\2715";color:#8C8475;font:700 15px/1.6 var(--body)}
+.vs .here li::before{content:"\2713";color:var(--note);font:700 17px/1.4 var(--body)}
+.vs li b{color:inherit;font-weight:700}
+.vs .now li b{color:#ECE5D6}
+.vs .here li b{color:#fff}
+.adapt h3,.project h3{font-size:clamp(26px,3.2vw,38px);font-weight:800;margin-bottom:8px}
+.adapt > p,.project > p{color:var(--soft);font-size:18px;margin-bottom:22px;max-width:60ch}
+.strip{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;margin-bottom:56px}
+.strip figure{margin:0;display:flex;flex-direction:column;gap:8px;min-width:0}
+.strip img{width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:12px}
+.strip figcaption{font-size:14px;color:var(--soft);line-height:1.35}
+.strip figcaption b{display:block;font:700 17px var(--display);color:var(--ink)}
+.steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;counter-reset:st}
+.step{background:var(--paper);border:1px solid var(--line);border-radius:18px;padding:22px 22px 24px;display:flex;flex-direction:column;gap:10px;min-width:0}
+.step .n{font:800 44px/0.9 var(--display);color:var(--clay)}
+.step h4{margin:0;font:700 22px/1.15 var(--display)}
+.step p{font-size:16px;color:var(--soft)}
+.step .where{font:500 12px var(--mono);letter-spacing:.05em;text-transform:uppercase;color:var(--leaf)}
+@media (max-width:900px){.q-head{grid-template-columns:1fr;gap:24px}.vs{grid-template-columns:1fr}.strip{grid-template-columns:repeat(3,minmax(0,1fr))}.steps{grid-template-columns:1fr}}
+@media (max-width:560px){.strip{grid-template-columns:1fr 1fr}.vs > div{padding:24px}}
+
+/* sticky notes */
+.notes{display:flex;flex-wrap:wrap;gap:16px}
+.note{background:var(--note);color:#2B2614;width:210px;min-height:120px;padding:16px 16px 18px;font:700 25px/1.08 var(--hand);box-shadow:0 10px 18px rgba(31,29,26,.16);transform:rotate(-2deg);transition:transform .2s}
+.note:nth-child(2n){transform:rotate(1.6deg)}
+.note:nth-child(3n){transform:rotate(-.6deg);background:var(--note2)}
+.note:hover{transform:rotate(0) scale(1.04)}
+.note.big{width:300px}
+
+/* phase 1 + 2 */
+.start{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:48px;align-items:center}
+.boards{display:grid;gap:16px}
+.board{margin:0;background:#fff;padding:8px;border-radius:10px;box-shadow:0 14px 34px rgba(31,29,26,.14);transform:rotate(1deg)}
+.board:nth-child(2){transform:rotate(-1.5deg);margin-left:40px}
+.board figcaption{font-size:14px;color:var(--soft);padding:8px 4px 2px}
+@media (max-width:900px){.start{grid-template-columns:1fr}.board:nth-child(2){margin-left:0}}
+
+.brief{background:var(--sun)}
+.brief .wrap{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:40px;align-items:center}
+.brief blockquote{margin:16px 0 0;font:800 clamp(26px,3.4vw,42px)/1.15 var(--display);letter-spacing:-.01em}
+.brief .limits{display:flex;flex-wrap:wrap;gap:8px;margin-top:22px}
+.brief .limits span{border:2px solid var(--ink);border-radius:999px;padding:6px 14px;font-weight:700;font-size:15px}
+.brief figure{margin:0;background:#fff;padding:8px;border-radius:10px;transform:rotate(2deg);box-shadow:0 14px 30px rgba(31,29,26,.2);max-width:300px;justify-self:center}
+@media (max-width:860px){.brief .wrap{grid-template-columns:1fr}}
+
+/* note -> feature */
+.links{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:22px}
+.link{background:var(--card);border-radius:16px;padding:16px;display:flex;flex-direction:column;gap:14px;border:1px solid var(--line)}
+.link .note{width:auto;min-height:0;transform:rotate(-1.5deg);font-size:24px}
+.link:nth-child(2n) .note{transform:rotate(1.2deg)}
+.link .arrow{font:700 28px var(--hand);color:var(--clay);line-height:1}
+.link p{font-size:16px}
+@media (max-width:900px){.links{grid-template-columns:1fr 1fr}}
+@media (max-width:560px){.links{grid-template-columns:1fr}}
+
+/* building it: four rounds, each with test notes on its side */
+.rounds{display:grid;gap:64px}
+.rw{position:relative;display:grid;grid-template-columns:minmax(0,1fr) 190px;gap:26px;align-items:center}
+.rw:nth-child(2n){grid-template-columns:190px minmax(0,1fr)}
+.rw:nth-child(2n) .side{order:-1}
+.round{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);background:var(--card);border-radius:20px;overflow:hidden;border:1px solid var(--line);min-width:0}
+.rw:nth-child(2n) .round{grid-template-columns:minmax(0,1.25fr) minmax(0,1fr)}
+.rw:nth-child(2n) .round .txt{order:2}
+.round .txt{padding:34px;display:flex;flex-direction:column;gap:12px;justify-content:center;min-width:0}
+.round .num{font:800 64px/0.9 var(--display);color:var(--clay)}
+.round .fix{background:var(--leaf2);border-radius:12px;padding:12px 14px;font-size:16px}
+.round .fix b{color:var(--leaf)}
+.round .pics{display:grid;grid-template-columns:1fr 1fr;gap:4px;background:var(--ink)}
+.round .pics img{width:100%;height:100%;object-fit:cover;aspect-ratio:4/3}
+.round .sketchy{display:flex;align-items:center;justify-content:center;background:var(--paper);padding:30px}
+.flow{display:flex;flex-wrap:wrap;align-items:center;gap:10px;font:700 30px/1.1 var(--hand)}
+.flow span{background:var(--note);padding:10px 14px;transform:rotate(-2deg);box-shadow:0 6px 12px rgba(31,29,26,.12)}
+.flow span:nth-child(3){transform:rotate(1.5deg)}
+.flow i{font-style:normal;color:var(--clay)}
+.side{display:flex;flex-direction:column;gap:22px;min-width:0}
+.sn{position:relative;margin:0;padding:16px 14px 14px;box-shadow:0 10px 18px rgba(31,29,26,.16);color:#2B2614;font:700 22px/1.08 var(--hand)}
+.sn::before{content:"";position:absolute;top:-9px;left:50%;width:58px;height:18px;margin-left:-29px;background:rgba(255,255,255,.55);transform:rotate(-3deg)}
+.sn small{display:block;font:500 11px/1.3 var(--mono);letter-spacing:.06em;text-transform:uppercase;color:#6B5A2A;margin-bottom:6px}
+.sn.test{background:var(--note);transform:rotate(-2.5deg)}
+.sn.quote{background:var(--notep);transform:rotate(2deg)}
+.sn.quote small{color:#8A4426}
+.sn.quote q{quotes:"\201C" "\201D"}
+@media (max-width:1060px){
+  .rw,.rw:nth-child(2n){grid-template-columns:1fr;gap:18px}
+  .rw:nth-child(2n) .side{order:2}
+  .side{flex-direction:row;flex-wrap:wrap;gap:18px;padding:0 8px}
+  .sn{flex:1 1 200px;max-width:280px}}
+@media (max-width:860px){.round,.rw:nth-child(2n) .round{grid-template-columns:1fr}.rw:nth-child(2n) .round .txt{order:0}}
+
+
+/* modes */
+.modes{background:var(--leaf);color:#F3F6EC}
+.modes .head p{color:#D7E4CB}
+.switch{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:28px;align-items:start}
+.stage{position:relative;width:100%;min-width:0;border-radius:20px;overflow:hidden;background:#1d2a19;aspect-ratio:16/10}
+.stage img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .45s}
+.stage img.on{opacity:1}
+.panel{display:flex;flex-direction:column;gap:10px}
+.tabs{display:grid;gap:8px}
+.tab{display:flex;align-items:center;gap:14px;text-align:left;width:100%;padding:14px 16px;border-radius:14px;border:2px solid rgba(243,246,236,.35);background:transparent;color:inherit;font:700 20px var(--display);cursor:pointer}
+.tab .k{display:inline-flex;align-items:center;justify-content:center;width:34px;height:34px;border-radius:8px;border:2px solid currentColor;font:500 15px var(--mono);flex:none}
+.tab small{display:block;font:400 15px/1.4 var(--body);color:#D7E4CB;margin-top:2px}
+.tab[aria-selected=true]{background:#F3F6EC;color:var(--leaf);border-color:#F3F6EC}
+.tab[aria-selected=true] small{color:#3F5636}
+.tab:hover{border-color:#F3F6EC}
+.hint{font-size:14px;color:#D7E4CB}
+@media (max-width:900px){.switch{grid-template-columns:1fr}}
+
+/* quiet */
+.quiet{background:var(--night);color:#ECE5D6}
+.quiet .head p{color:#BDB4A3}
+.qgrid{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:32px;align-items:center}
+.qgrid img{border-radius:18px}
+.abc{display:grid;gap:14px}
+.abc div{border-radius:16px;padding:18px 20px;background:#25231F;border-left:6px solid var(--sun)}
+.abc div:nth-child(2){border-color:#8FB573}
+.abc div:nth-child(3){border-color:var(--clay)}
+.abc h3{font-size:22px}
+.abc p{font-size:16px;color:#CFC7B7;margin-top:4px}
+.honest{margin-top:26px;font:700 26px/1.2 var(--hand);color:var(--sun);max-width:52ch}
+@media (max-width:900px){.qgrid{grid-template-columns:1fr}}
+
+/* walk */
+.walksec{background:#0F0E0D;color:#ECE5D6}
+.walk{position:relative;width:100%;aspect-ratio:16/9;max-height:80vh;border-radius:20px;overflow:hidden;background:#111}
+.walk video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.walk iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+.walk .go{position:absolute;left:0;right:0;bottom:0;display:flex;align-items:flex-end;justify-content:space-between;gap:16px;padding:22px 24px;background:linear-gradient(180deg,rgba(15,14,13,0),rgba(15,14,13,.72))}
+.walk .go p{font:700 28px/1.1 var(--hand);color:var(--sun)}
+.walk .live{position:absolute;top:16px;left:16px;font:500 12px var(--mono);letter-spacing:.06em;text-transform:uppercase;background:rgba(15,14,13,.6);color:#ECE5D6;padding:5px 10px;border-radius:999px}
+.walk .pause{position:absolute;top:12px;right:12px;min-height:36px;padding:6px 14px;font-size:14px;background:rgba(15,14,13,.6);border-color:rgba(236,229,214,.5)}
+.walk-tools{display:flex;flex-wrap:wrap;gap:12px 26px;margin-top:18px;align-items:center;font-size:15px;color:#BDB4A3}
+.walk-tools .btn{min-height:42px;padding:8px 18px;font-size:15px}
+.kb{display:inline-flex;align-items:center;justify-content:center;min-width:26px;height:26px;padding:0 6px;border:1.5px solid #8C8475;border-radius:6px;font:500 13px var(--mono);margin-right:6px;color:#ECE5D6}
+@media (max-width:560px){.walk{aspect-ratio:4/3}.walk .go{flex-direction:column;align-items:flex-start;padding:16px}.walk .go p{font-size:22px}}
+
+/* who am I */
+.me{display:grid;grid-template-columns:minmax(0,340px) minmax(0,1fr);gap:56px;align-items:center}
+.avatar{margin:0;background:#fff;padding:10px;border-radius:10px;max-width:340px;width:100%;box-shadow:0 18px 40px rgba(31,29,26,.18);transform:rotate(-1.5deg)}
+.avatar img{width:100%;border-radius:4px}
+.av-wrap{position:relative;display:flex;flex-direction:column;align-items:center;gap:14px}
+.av-wrap .hand{font-size:24px;color:var(--clay);transform:rotate(-2deg)}
+.facts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-top:26px}
+.fact{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px 18px;display:flex;flex-direction:column;gap:6px;min-width:0}
+.fact .k{font:500 12px var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--leaf)}
+.fact p{font-size:17px}
+.fact.why{grid-column:1/-1;background:var(--leaf2);border-color:transparent}
+.fill{background:var(--note);border:1.5px dashed #B48A1E;border-radius:6px;padding:0 6px;font-weight:600;color:#5A4410}
+.me h2 + p{font-size:20px;color:var(--soft);margin-top:14px;max-width:46ch}
+@media (max-width:860px){.me{grid-template-columns:1fr;gap:32px}.avatar{max-width:260px}}
+@media (max-width:560px){.facts{grid-template-columns:1fr}}
+
+/* feedback */
+.fb{background:var(--clay);color:#FBF1E8}
+.fb .head p{color:#F4DCCF}
+.fbgrid{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:32px;align-items:start}
+.form{background:var(--card);color:var(--ink);border-radius:20px;padding:28px;display:grid;gap:18px;min-width:0}
+.form label{display:block;font-weight:700;font-size:16px;margin-bottom:6px}
+.form label span{font-weight:400;color:var(--soft)}
+.form textarea,.form input{width:100%;font:16px/1.5 var(--body);color:var(--ink);background:var(--paper);border:1.5px solid var(--line);border-radius:12px;padding:12px 14px}
+.form textarea{min-height:110px;resize:vertical}
+.form .two{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.form .act{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+.form .status{font-size:15px;color:var(--leaf);font-weight:600}
+.howto{display:grid;gap:14px}
+.howto .sn{font-size:24px;max-width:340px;color:#2B2614}
+.howto .addr{background:rgba(31,29,26,.18);border-radius:14px;padding:14px 16px;font-size:16px}
+.howto .addr b{display:block;font:500 12px var(--mono);letter-spacing:.06em;text-transform:uppercase;color:#F9D3C0;margin-bottom:4px}
+.howto .addr code{font:500 17px var(--mono);user-select:all;overflow-wrap:anywhere}
+.howto p{font-size:16px;color:#F4DCCF}
+@media (max-width:900px){.fbgrid{grid-template-columns:1fr}}
+@media (max-width:560px){.form{padding:20px}.form .two{grid-template-columns:1fr}}
+
+footer{padding:44px 0 60px;border-top:1px solid var(--line)}
+footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:16px;align-items:center}
+footer b{font:800 22px var(--display)}
+footer p{color:var(--soft);font-size:15px}
+</style>
+</head>
+<body>
+
+<nav class="bar" aria-label="Sections">
+  <a href="#why">Why</a>
+  <a class="opt" href="#start">Start</a>
+  <a href="#build">Building it</a>
+  <a class="opt" href="#modes">Modes</a>
+  <a href="#walk">Walk inside</a>
+  <a class="opt" href="#me">Who am I</a>
+  <a href="#feedback">Feedback</a>
+</nav>
+
+<header class="hero">
+  <button class="btn herop" id="heroPause" type="button">Pause</button>
+  <video class="herovid" id="heroVid" src="media/hero.mp4" poster="media/hero-poster.jpg" muted loop playsinline autoplay preload="auto" aria-hidden="true"></video>
+  <div class="wrap">
+    <span class="scribble">a classroom that changes shape</span>
+    <h1>Living<br>Workspace</h1>
+    <p class="sub">A round classroom under a glass roof that changes itself for whatever you're doing: team work, a class circle, presenting, building, or just taking a break.</p>
+    <div class="cta">
+      <a class="btn fill" href="#walk">Walk inside</a>
+      <a class="btn" href="#why">Why it's needed</a>
+    </div>
+    <div class="stats">
+      <div><b>5</b><span>team spaces + a workstation</span></div>
+      <div><b>5</b><span>modes, one key each</span></div>
+      <div><b>4</b><span>rounds of building and testing</span></div>
+      <div><b>20</b><span>changes after testing</span></div>
+    </div>
+  </div>
+</header>
+
+<main>
+
+<section class="challenge" id="why">
+  <div class="wrap">
+    <div class="q-head">
+      <div>
+        <span class="tag">The challenge</span>
+        <h2 style="margin-top:16px">What if there was a different way to learn, <em>physically and mentally?</em></h2>
+      </div>
+      <div class="q-side">
+        <p><b>Teamwork and collaboration matter more than ever.</b> Real work today happens in teams, on projects, with people who think differently. But most classrooms are still built for one person talking and everyone else listening.</p>
+        <p class="sn test"><small>My project</small>A classroom that changes shape to help students work together</p>
+      </div>
+    </div>
+
+    <div class="vs">
+      <div class="now">
+        <span class="lbl">How classrooms are now</span>
+        <h3>Built for listening</h3>
+        <ul>
+          <li><span><b>Rows facing the front,</b> so you mostly see the backs of heads</span></li>
+          <li><span><b>Group work squeezed</b> between desks that don't move</span></li>
+          <li><span><b>Nowhere to build</b> or test an idea</span></li>
+          <li><span><b>Loud</b> as soon as everyone talks at once</span></li>
+          <li><span><b>The same room</b> for every lesson, every activity, all day</span></li>
+        </ul>
+      </div>
+      <div class="here">
+        <span class="lbl">How the Living Workspace helps</span>
+        <h3>Built for working together</h3>
+        <ul>
+          <li><span><b>Five team spaces</b> around a shared tree, so every group has its own place</span></li>
+          <li><span><b>The room adapts.</b> One press and it changes for teamwork, a class circle, presenting, making or a break</span></li>
+          <li><span><b>A workstation</b> with 3D printers and design screens to make real things</span></li>
+          <li><span><b>Quiet by design,</b> with tall slat screens, clear panels, rugs and moss walls</span></li>
+          <li><span><b>Breaks built in,</b> with a café and ping pong, because ideas also come from talking</span></li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="adapt">
+      <h3>It adapts to what the class is doing</h3>
+      <p>Same room, same spot, five layouts. Nothing gets carried around. Tables, screens and planters move on their own.</p>
+      <div class="strip">
+        <figure><img src="img/mode-teams.jpg" alt="Teams mode: slat screens between the team spaces" width="1600" height="900" loading="lazy"><figcaption><b>Teams</b>Each group gets its own quiet space</figcaption></figure>
+        <figure><img src="img/mode-gather.jpg" alt="Gather mode: stools in a circle around the tree" width="1600" height="900" loading="lazy"><figcaption><b>Gather</b>The whole class in one circle</figcaption></figure>
+        <figure><img src="img/mode-present.jpg" alt="Present mode: a round screen around the tree" width="1600" height="900" loading="lazy"><figcaption><b>Present</b>A round screen for sharing work</figcaption></figure>
+        <figure><img src="img/mode-make.jpg" alt="Make mode: tables at standing height" width="1600" height="900" loading="lazy"><figcaption><b>Make</b>Standing tables to build on</figcaption></figure>
+        <figure><img src="img/mode-break.jpg" alt="Break mode: tables folded away, ping pong rolled out" width="1600" height="900" loading="lazy"><figcaption><b>Break</b>Café, ping pong, open floor</figcaption></figure>
+      </div>
+    </div>
+
+    <div class="project">
+      <h3>How a team works on a project here</h3>
+      <p>The room follows the project from first idea to the final presentation.</p>
+      <div class="steps">
+        <div class="step"><span class="n">1</span><span class="where">Teams mode · team space</span><h4>Plan together</h4><p>The team sits at its round table with its own wall screen and whiteboard, behind screens that keep the noise out.</p></div>
+        <div class="step"><span class="n">2</span><span class="where">Make mode · workstation</span><h4>Build and test</h4><p>Tables lift to standing height, the design screens and 3D printers are right there, and the team tries its idea for real.</p></div>
+        <div class="step"><span class="n">3</span><span class="where">Present mode · the tree</span><h4>Share it</h4><p>Everyone gathers at the tree, the round screen rises and each team shows what it made and gets feedback.</p></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="start">
+  <div class="wrap">
+    <div class="head">
+      <span class="tag">Phase 1 · Discover · 14.10</span>
+      <h2>It started with me</h2>
+      <p>What do I actually remember from school? Mostly the people, the breaks and the places where we learned together. Then I looked at places that inspire me, like makerspaces, study spaces and interactive museums.</p>
+    </div>
+    <div class="start">
+      <div class="notes">
+        <p class="note">it was just so nice to spend some time with other students at the break</p>
+        <p class="note">I remember how we sat in the lobby at lunch break</p>
+        <p class="note">I would add maybe a mini bar or a cafe, so that you can stay focused for longer</p>
+        <p class="note">I like how people go there to build and make stuff</p>
+        <p class="note big">maybe like a living classroom, that can form or merge into different sections… like 5 spheres or zones for the groups</p>
+        <p class="note">What if there is a different way to learn physically and mentally.</p>
+      </div>
+      <div class="boards">
+        <figure class="board"><img src="img/mural-phase1.png" alt="Phase 1 Mural board with prompts, sticky notes and photos of inspiring spaces" width="934" height="738"><figcaption>My Phase 1 board</figcaption></figure>
+        <figure class="board"><img src="img/mural-discoveries.png" alt="Mural board with my discoveries as sticky notes" width="962" height="736" loading="lazy"><figcaption>My discoveries: 3 things, 2 ideas, 1 question</figcaption></figure>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="brief" id="idea">
+  <div class="wrap">
+    <div>
+      <span class="tag">Phase 2 · Define &amp; Choose</span>
+      <blockquote>Design and develop a living and adaptive workspace for high school and college students, who need to collaborate, learn and create together. It adapts to the people by creating work areas and transforming the classroom.</blockquote>
+      <div class="limits"><span>Technology</span><span>Area</span><span>Cost</span><span>People</span></div>
+    </div>
+    <figure><img src="img/mural-phase2.png" alt="Phase 2 Mural board with the Living Workspace notes and the brief" width="330" height="665" loading="lazy"></figure>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <div class="head">
+      <span class="tag">From the board to the room</span>
+      <h2>Every feature started as a sticky note</h2>
+    </div>
+    <div class="links">
+      <div class="link"><p class="note">5 spheres or zones for the groups</p><span class="arrow">→</span><p>Five team spaces around a shared hub, each one in its own colour.</p></div>
+      <div class="link"><p class="note">a mini bar or a cafe</p><span class="arrow">→</span><p>A café counter in the workstation corner that is always there, and its menus light up in Break mode.</p></div>
+      <div class="link"><p class="note">build and make stuff</p><span class="arrow">→</span><p>A workstation with 3D printers on the desk next to the design screens, and Make mode lifts the tables.</p></div>
+      <div class="link"><p class="note">a better and more natural environment</p><span class="arrow">→</span><p>A tree in the middle, moss walls, plants, wood and a glass roof.</p></div>
+      <div class="link"><p class="note">a place to sit or discuss</p><span class="arrow">→</span><p>A round sofa around the tree and the Gather circle.</p></div>
+      <div class="link"><p class="note">time with other students at the break</p><span class="arrow">→</span><p>A ping pong table that rolls out of its own cupboard in Break mode.</p></div>
+    </div>
+  </div>
+</section>
+
+<section id="build" style="background:var(--sand)">
+  <div class="wrap">
+    <div class="head">
+      <span class="tag">Phase 3 · Create · 11.11</span>
+      <h2>Building it, and changing it</h2>
+      <p>Every time someone walked through it, something changed. The notes on the side say what I tested and what I changed because of it.</p>
+    </div>
+    <div class="rounds">
+
+      <div class="rw">
+        <article class="round">
+          <div class="txt">
+            <span class="num">01</span>
+            <h3>Sketching</h3>
+            <p>My first sketches were a normal box room with rows, team zones and an open studio. It still felt like a normal classroom, so I made it round, with different levels and more nature.</p>
+            <p class="fix"><b>Changed:</b> the levels were way too high, so I brought them down to a small step, and outlined every team space.</p>
+          </div>
+          <div class="sketchy"><div class="flow"><span>box room</span><i>→</i><span>circle</span><i>→</i><span>gentle levels + team spaces</span></div></div>
+        </article>
+        <aside class="side" aria-label="Tested and changed in round 1">
+          <p class="sn test"><small>Tested</small>Does a box room still feel like a classroom? Yes. So: a circle.</p>
+          <p class="sn quote"><small>Changed</small><q>the levels were way too high</q> → a small step</p>
+        </aside>
+      </div>
+
+      <div class="rw">
+        <article class="round">
+          <div class="txt">
+            <span class="num">02</span>
+            <h3>A room you can walk into</h3>
+            <p>Then I built it in 3D so I could actually walk around and see if it works: glass roof, no windows, a tree in the middle, five team spaces and a workstation corner.</p>
+            <p class="fix"><b>Changed:</b> the stools were squished against the tree in Gather, so they moved out. Presenting needed a focus, so a round screen comes up around the tree.</p>
+          </div>
+          <div class="pics"><img src="img/gather.jpg" alt="Gather mode: stools in a circle around the tree" width="1600" height="900" loading="lazy"><img src="img/present.jpg" alt="Present mode: a round screen raised around the tree" width="1600" height="900" loading="lazy"></div>
+        </article>
+        <aside class="side" aria-label="Tested and changed in round 2">
+          <p class="sn test"><small>Tested</small>Walked every mode in 3D myself</p>
+          <p class="sn quote"><small>Changed</small>Presenting had nowhere to look → a round screen</p>
+        </aside>
+      </div>
+
+      <div class="rw">
+        <article class="round">
+          <div class="txt">
+            <span class="num">03</span>
+            <h3>My family tested it</h3>
+            <p>They were really amazed by the walkthrough, but with all the people working it's gonna get pretty loud. The furniture also takes space all the time, and there's nowhere to relax.</p>
+            <p class="fix"><b>Changed:</b> like in caravans and yachts, the tables and plants now fold into the floor, the whole room got soundproofing and there's a Break mode. In the second round the team spaces became flush with the floor, the café stays out all the time and the printers moved onto the desk next to the design screens.</p>
+          </div>
+          <div class="pics"><img src="img/cafe.jpg" alt="Workstation corner: the café counter in front of the desk with the 3D printers and design screens" width="1600" height="900" loading="lazy"><img src="img/pong.jpg" alt="Break mode: the ping pong table rolled out of its oak cupboard next to the café" width="1600" height="900" loading="lazy"></div>
+        </article>
+        <aside class="side" aria-label="Tested and changed in round 3">
+          <p class="sn quote"><small>Family said</small><q>it's gonna get pretty loud</q></p>
+          <p class="sn test"><small>Changed</small>Ping pong had one end against the wall. Now it rolls out of a cupboard so both ends can play.</p>
+        </aside>
+      </div>
+
+      <div class="rw">
+        <article class="round">
+          <div class="txt">
+            <span class="num">04</span>
+            <h3>Thinking like a visitor</h3>
+            <p>I walked in like a student would: how do I find it, where do I hang my jacket, where does my backpack go, where can I get water? So I added a glowing sign outside, an entrance hall with a check-in tablet, and swapped the wooden block around the tree for a sofa.</p>
+            <p class="fix"><b>Changed:</b> the screens got taller with clear panels, and there are rugs and felt under the tables. I tried adding people, but they looked bad, so I took them out.</p>
+          </div>
+          <div class="pics"><img src="img/outside.jpg" alt="Outside: a woven timber lattice wraps the round room, and the plain entrance block carries the glowing Living Workspace sign" width="1600" height="900" loading="lazy"><img src="img/checkin.jpg" alt="Entrance hall: coat wall, welcome screen and the check-in tablet on its stand" width="1600" height="900" loading="lazy"></div>
+        </article>
+        <aside class="side" aria-label="Tested and changed in round 4">
+          <p class="sn quote"><small>Tested</small><q>where do I hang my jacket?</q></p>
+          <p class="sn test"><small>Removed</small>People in the room looked bad, so they're gone</p>
+        </aside>
+      </div>
+
+    </div>
+
+  </div>
+</section>
+
+<section class="modes" id="modes">
+  <div class="wrap">
+    <div class="head">
+      <span class="tag" style="background:#F3F6EC;color:var(--leaf)">Five modes</span>
+      <h2>One room, five ways to use it</h2>
+      <p>Nothing gets carried around. You press a mode and the room changes itself. Every picture here is taken from the same spot, so you can see exactly what moves.</p>
+    </div>
+    <div class="switch">
+      <div class="stage" id="stage">
+        <img class="on" src="img/mode-teams.jpg" alt="Teams mode from above: tall slat screens stand between the five team spaces" width="1600" height="900">
+        <img src="img/mode-gather.jpg" alt="Gather mode from the same spot: screens and tables gone, stools in a circle around the tree" width="1600" height="900" loading="lazy">
+        <img src="img/mode-present.jpg" alt="Present mode from the same spot: the round screen raised around the tree" width="1600" height="900" loading="lazy">
+        <img src="img/mode-make.jpg" alt="Make mode from the same spot: tables lifted to standing height" width="1600" height="900" loading="lazy">
+        <img src="img/mode-break.jpg" alt="Break mode from the same spot: tables and planters in the floor, the ping pong table rolled out by the café" width="1600" height="900" loading="lazy">
+      </div>
+      <div class="panel">
+        <div class="tabs" role="tablist" aria-label="Room modes">
+          <button class="tab" role="tab" aria-selected="true" data-i="0"><span class="k">1</span><span>Teams<small>Screens come up and every team gets its own quiet space.</small></span></button>
+          <button class="tab" role="tab" aria-selected="false" data-i="1"><span class="k">2</span><span>Gather<small>Tables go into the floor, stools roll into a circle.</small></span></button>
+          <button class="tab" role="tab" aria-selected="false" data-i="2"><span class="k">3</span><span>Present<small>A round screen rises around the tree.</small></span></button>
+          <button class="tab" role="tab" aria-selected="false" data-i="3"><span class="k">4</span><span>Make<small>Tables lift up so you can stand and build.</small></span></button>
+          <button class="tab" role="tab" aria-selected="false" data-i="4"><span class="k">5</span><span>Break<small>Café menus light up, ping pong rolls out, tables and planters fold away.</small></span></button>
+        </div>
+        <p class="hint">Tip: press 1 to 5 on your keyboard, same as in the walkthrough.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="quiet" id="quiet">
+  <div class="wrap">
+    <div class="head">
+      <span class="tag" style="background:var(--sun);color:var(--ink)">Soundproofing</span>
+      <h2>Lots of people, not a lot of noise</h2>
+      <p>A round glass dome echoes a lot, so I used three tricks, and most of them you don't even see.</p>
+    </div>
+    <div class="qgrid">
+      <img src="img/sound.jpg" alt="Sound view: absorbing surfaces highlighted and rings showing sound fading inside a team space" width="1600" height="900" loading="lazy">
+      <div class="abc">
+        <div><h3>Soak it up</h3><p>Acoustic plaster, a clear film under the glass roof, felt under the tables, rugs and moss walls.</p></div>
+        <div><h3>Block it</h3><p>3 m tall slat screens with clear panels, so you can still see the whole room.</p></div>
+        <div><h3>Cover it</h3><p>Hidden speakers play soft background sound, and the water around the tree helps too.</p></div>
+      </div>
+    </div>
+    <p class="honest">Press N in the walkthrough to see all of it light up.</p>
+  </div>
+</section>
+
+<section class="walksec" id="walk">
+  <div class="wrap">
+    <div class="head">
+      <span class="tag" style="background:var(--sun);color:var(--ink)">Try it</span>
+      <h2>Walk inside</h2>
+      <p style="color:#BDB4A3">This is a 30 second walk from the sign outside, through the entrance hall and around the tree, while the room switches modes. Then walk in yourself. Works best on a computer with a mouse.</p>
+    </div>
+    <div class="walk" id="walkBox">
+      <video id="tour" src="media/tour.mp4" poster="media/tour-poster.jpg" muted loop playsinline autoplay preload="metadata" aria-label="30 second walk around the Living Workspace: outside, entrance hall, workstation and café, ping pong rolling out, then Gather, Present and Make modes"></video>
+      <span class="live">Teams → Break → Gather → Present → Make</span>
+      <button class="btn pause" id="tourPause" type="button">Pause</button>
+      <div class="go" id="walkGo">
+        <p>like it? walk in yourself</p>
+        <button class="btn fill" id="walkLoad" type="button">Enter the 3D classroom</button>
+      </div>
+    </div>
+    <div class="walk-tools">
+      <button class="btn" id="walkFull" type="button">Full screen</button>
+      <a class="btn" href="walkthrough.html" id="walkOwn">Open on its own page</a>
+      <span><span class="kb">mouse</span>look</span>
+      <span><span class="kb">W A S D</span>walk</span>
+      <span><span class="kb">1–5</span>modes</span>
+      <span><span class="kb">R</span>roof view</span>
+      <span><span class="kb">N</span>sound view</span>
+      <span><span class="kb">Esc</span>get the mouse back</span>
+    </div>
+  </div>
+</section>
+
+<section id="me">
+  <div class="wrap me">
+    <div class="av-wrap">
+      <figure class="avatar"><img src="img/me-drawing.jpg" alt="Pencil drawing of Simeon" width="900" height="900"></figure>
+      <span class="hand">that's me</span>
+    </div>
+    <div>
+      <span class="tag">Who am I</span>
+      <h2 style="margin-top:14px">Hi, I'm Simeon</h2>
+      <p>I study online at King’s InterHigh. I enjoy architecture, drawing, 3D printing and making things, so this project was a chance to design a whole room.</p>
+      <div class="facts">
+        <div class="fact"><span class="k">Age</span><p>15 years old</p></div>
+        <div class="fact"><span class="k">Where I learn</span><p>Online, at King’s InterHigh</p></div>
+        <div class="fact"><span class="k">Hobbies</span><p>Architecture, drawing, 3D printing, making things and video games</p></div>
+        <div class="fact"><span class="k">In the future</span><p>I want to be an architect and have my designs seen by the whole world.</p></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="fb" id="feedback">
+  <div class="wrap">
+    <div class="head">
+      <span class="tag" style="background:var(--paper);color:var(--clay)">Your turn</span>
+      <h2>Tell me what you think</h2>
+      <p>What do you like, and what would you change? I'm still testing, and the next change might be yours.</p>
+    </div>
+    <div class="fbgrid">
+      <form class="form" id="fbForm" novalidate>
+        <div><label for="fbLike">What do you like?</label><textarea id="fbLike" placeholder="The tree in the middle, the ping pong cupboard…"></textarea></div>
+        <div><label for="fbBetter">What could be better?</label><textarea id="fbBetter" placeholder="I'd change…"></textarea></div>
+        <div class="two">
+          <div><label for="fbName">Your name <span>(optional)</span></label><input id="fbName" type="text" autocomplete="name"></div>
+          <div><label for="fbWho">You are a… <span>(optional)</span></label><input id="fbWho" type="text" placeholder="student, teacher, parent…"></div>
+        </div>
+        <div class="act">
+          <a class="btn dark" id="fbMail" href="mailto:simeonscape@gmail.com?subject=Living%20Workspace%20feedback">Email my feedback</a>
+          <button class="btn" id="fbCopy" type="button">Copy it instead</button>
+          <span class="status" id="fbStatus" role="status"></span>
+        </div>
+      </form>
+      <div class="howto">
+        <p class="sn test"><small>How it works</small>Write it here, press Email, and your mail app opens with everything filled in. You just press send.</p>
+        <div class="addr"><b>No mail app opened?</b>Copy your feedback and send it to <code>simeonscape@gmail.com</code></div>
+        <p>Nothing is sent from this page by itself. Your feedback only reaches me when you send the email.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<footer>
+  <div class="wrap">
+    <b>Living Workspace</b>
+    <p>A design project by Simeon Kamov · October to November 2026</p>
+  </div>
+</footer>
+
+<script>
+(function(){
+  /* mode switcher */
+  var tabs=[].slice.call(document.querySelectorAll('.tab')),imgs=[].slice.call(document.querySelectorAll('#stage img'));
+  function pick(i){tabs.forEach(function(t,j){t.setAttribute('aria-selected',j===i?'true':'false');});imgs.forEach(function(m,j){m.classList.toggle('on',j===i);});}
+  tabs.forEach(function(t){t.addEventListener('click',function(){pick(+t.dataset.i);});});
+  document.addEventListener('keydown',function(e){var t=e.target;if(t&&(t.tagName==='INPUT'||t.tagName==='TEXTAREA'))return;var n=parseInt(e.key,10);if(n>=1&&n<=5)pick(n-1);});
+
+  /* hero loop */
+  var hv=document.getElementById('heroVid');
+  function kick(){[].slice.call(document.querySelectorAll('video')).forEach(function(x){if(x.paused&&!x.dataset.userPaused&&x.getBoundingClientRect().bottom>0&&x.getBoundingClientRect().top<innerHeight){x.muted=true;var r=x.play();if(r&&r.catch)r.catch(function(){});}});}
+  ['pointerdown','touchstart','keydown','scroll'].forEach(function(ev){window.addEventListener(ev,kick,{passive:true});});
+  if(hv){hv.muted=true;hv.addEventListener('canplay',kick);var hp=document.getElementById('heroPause');if(hp)hp.addEventListener('click',function(){if(hv.paused){delete hv.dataset.userPaused;kick();hp.textContent='Pause';}else{hv.dataset.userPaused='1';hv.pause();hp.textContent='Play';}});
+    if(!('IntersectionObserver' in window))kick();
+    else if('IntersectionObserver' in window){new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){if(!hv.dataset.userPaused){var r=hv.play();if(r&&r.catch)r.catch(function(){});}}else hv.pause();});}).observe(hv);}}
+
+  /* tour loop: plays only while on screen */
+  var v=document.getElementById('tour'),pb=document.getElementById('tourPause'),userPaused=false;
+  var reduce=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  function play(){if(!v)return;var r=v.play();if(r&&r.catch)r.catch(function(){});}
+  v.muted=true;
+  pb.addEventListener('click',function(){if(v.paused){userPaused=false;delete v.dataset.userPaused;play();pb.textContent='Pause';}else{userPaused=true;v.dataset.userPaused='1';v.pause();pb.textContent='Play';}});
+  if('IntersectionObserver' in window){new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){if(!userPaused)play();}else v.pause();});},{threshold:.15}).observe(v);}
+
+  /* walkthrough loads only when asked */
+  var box=document.getElementById('walkBox'),src=window.__walkSrc||'walkthrough.html';
+  if(window.__walkSrc)document.getElementById('walkOwn').href=window.__walkSrc;
+  function load(){if(box.querySelector('iframe'))return;var f=document.createElement('iframe');f.src=src;f.title='Walk-in 3D model of the Living Workspace classroom';
+    f.setAttribute('allow','fullscreen');f.setAttribute('allowfullscreen','');box.appendChild(f);
+    ['walkGo','tourPause'].forEach(function(id){var g=document.getElementById(id);if(g)g.remove();});var l=box.querySelector('.live');if(l)l.remove();
+    if(v){v.pause();v.remove();}setTimeout(function(){try{f.focus();}catch(e){}},400);}
+  document.getElementById('walkLoad').addEventListener('click',load);
+  document.getElementById('walkFull').addEventListener('click',function(){load();try{var r=box.requestFullscreen?box.requestFullscreen():(box.webkitRequestFullscreen&&box.webkitRequestFullscreen());if(r&&r.catch)r.catch(function(){});}catch(e){}});
+
+  /* feedback: builds an email for the visitor's own mail app */
+  var TO='simeonscape@gmail.com',ids=['fbLike','fbBetter','fbName','fbWho'],mail=document.getElementById('fbMail'),st=document.getElementById('fbStatus');
+  function val(id){return document.getElementById(id).value.trim();}
+  function text(){var n=val('fbName'),w=val('fbWho');
+    return 'What I like:\n'+(val('fbLike')||'-')+'\n\nWhat could be better:\n'+(val('fbBetter')||'-')+'\n\n'+(n?'From: '+n+(w?' ('+w+')':'')+'\n':(w?'From: a '+w+'\n':''));}
+  function upd(){mail.href='mailto:'+TO+'?subject='+encodeURIComponent('Living Workspace feedback')+'&body='+encodeURIComponent(text());}
+  ids.forEach(function(id){document.getElementById(id).addEventListener('input',function(){upd();st.textContent='';});});upd();
+  document.getElementById('fbForm').addEventListener('submit',function(e){e.preventDefault();});
+  mail.addEventListener('click',function(){if(!val('fbLike')&&!val('fbBetter')){st.textContent='Write something first, then press Email.';}else{st.textContent='Your mail app should open now. If it didn’t, use Copy.';}});
+  document.getElementById('fbCopy').addEventListener('click',function(){var t='To: '+TO+'\n\n'+text();
+    function fallback(){var ta=document.createElement('textarea');ta.value=t;ta.style.position='fixed';ta.style.opacity='0';document.body.appendChild(ta);ta.select();var ok=false;try{ok=document.execCommand('copy');}catch(e){}ta.remove();
+      st.textContent=ok?'Copied. Paste it into an email to '+TO+'.':'Copy didn’t work here. Select your text and send it to '+TO+'.';}
+    try{navigator.clipboard.writeText(t).then(function(){st.textContent='Copied. Paste it into an email to '+TO+'.';},fallback);}catch(e){fallback();}});
+})();
+</script>
+
+</body>
+</html>
